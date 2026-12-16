@@ -55,5 +55,4 @@ The project runs in a Docker container, all node modules and packages are handle
   - No way to change the N value.
     - Neither by console nor web page.
     - Thus, no validation on what values N can be.
-  - No prime number algorithm, just a hard-coded array of the first 27 prime numbers to facilitate MVP.
   - No unit testing coverage.

@@ -16,8 +16,9 @@ app.get("/", function (req, res) {
 
 // Begin listening on port 3000, and outputs all data to terminal window.
 app.listen(3000, function () {
-    console.log("Application loaded! Default N = 3.")
-    prime_number_generator();
+    console.log("Application loaded! Default N = 3.");
+    primes = prime_number_algorithm(3);
+    prime_number_generator(primes);
 });
 
 /**
@@ -25,26 +26,11 @@ app.listen(3000, function () {
  *
  * @returns {string}
  */
-function prime_number_generator () {
+function prime_number_generator(primes_table) {
 
     // Initialises the HTML output for the web browser.
     let prime_table = "";
 
-    // Creates a basic list of prime numbers up to 109.
-    // TODO #2: Replace with algorithmic prime number generator function.
-    let primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 109];
-
-    // Initialises the N value to create the N+1 grid of prime multiplications.
-    // TODO #3: Replace with user-requested input function.
-    let num = 10;
-
-    // Restricts the primes array into an array no greater than the N value.
-    // This ensures that the resultant N + 1 grid is limited (e.g. if N = 3, grid is 4 by 4).
-    let primes_table = primes.slice(0, num);
-
-    // Pushes a dummy value to the start of the array in order to pad table.
-    // TODO #4: Is there a better way to bypass the first cell?
-    primes_table.unshift(1);
     // Loops through the Y-axis of the multiplication table.
     // TODO #5: Determine if there is a refined system for this, as prime_y and prime_x may not be optimal.
     for (let prime_y of primes_table) {
@@ -76,4 +62,35 @@ function prime_number_generator () {
         prime_table += "</br>";
     }
     return prime_table;
+}
+
+/**
+ * Inspired refactoring of Justin Fernald's "Insanely Small Prime Number Generator in JavaScript".
+ * Builds an array of prime numbers index at a maximum for a user-given value.
+ * @param n The user-provided value of total prime numbers.
+ * @returns {*[]} An array of prime numbers.
+ */
+function prime_number_algorithm(n) {
+    // Initialise the return array with a dummy value.
+    // Initialises "i" and "j" variables for use throughout the function.
+    let a = [1], i, j;
+    // Starts the prime array "i" to begin at 2, and increments by 1 for every iteration.
+    for (i = 2; ; i++) {
+        // Repeats a check for a prime array beginning with 2.
+        // Checks the modulo operation of the current "i" value by the current "j" value.
+        // If i%j results in 0, the loop breaks as the values divide evenly.
+        for (j = 2; i % j; j++) {
+            // Intentional empty body to simply iterate "j".
+        }
+
+        // Checks if "i" is greater than "j", and if not, pushes "i" into the array.
+        // This is because a "0" modulo result where "i" is not greater at this stage means the numbers are equal.
+        i > j || a.push(i);
+
+        // Checks if the array length is equal to the user-provided value plus 1.
+        // If so, ends the "i" loop and returns the array of prime numbers.
+        if (a.length === n + 1) {
+            return a;
+        }
+    }
 }
