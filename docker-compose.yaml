@@ -1,0 +1,16 @@
+version: "3.9"
+services:
+  prime-tables:
+    build: .
+    pull_policy: build
+    container_name: prime-tables
+    ports:
+      - "9000:3000"
+    restart: always
+    develop:
+      watch:
+        - action: sync+restart
+          path: .
+          target: /app/
+        - action: rebuild
+          path: package.json
