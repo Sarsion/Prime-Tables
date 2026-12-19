@@ -4,7 +4,7 @@
     "readline": "^1.3.0"
   },
   "name": "prime-tables",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Simple tool that outputs a grid of a multiplication table of prime numbers.",
   "main": "app.js",
   "scripts": {

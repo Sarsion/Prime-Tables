@@ -2,7 +2,7 @@
 globalThis.is_debug = process.argv.includes("--debug");
 
 if (globalThis.is_debug) {
-    console.log('\x1b[100m%s\x1b[0m', "Debug mode is ON");
+    console.log(`\x1b[100m%s\x1b[0m`, `Debug mode is ON`);
 }
 
 // Facilitates web servers to communicate with browsers, without the need for Docker containerisation.
@@ -70,18 +70,18 @@ app.get("/", function (req, res) {
     primes.unshift(1);
 
     let prime_table = primes_table(primes, 'web');
-    let prime_table_log = prime_table.replaceAll("</br>", "\n");
+    let prime_table_log = prime_table.replaceAll(`</br>`, `\n`);
 
     console.log(prime_table_log);
 
-    if (globalThis.is_debug) console.log('\x1b[100m%s\x1b[0m', '(Web page refreshed.)');
+    if (globalThis.is_debug) console.log(`\x1b[100m%s\x1b[0m`, `(Web page refreshed.)`);
 
     // Sends the requested prime number grid.
     return res.send(prime_table);
 });
 
 app.listen(3000, function () {
-    if (globalThis.is_debug) console.log('\x1b[100m%s\x1b[0m', 'Server listening on port 3000 (host port 9000)');
+    if (globalThis.is_debug) console.log(`\x1b[100m%s\x1b[0m`, `Server listening on port 3000 (host port 9000)`);
 });
 
 /**
@@ -144,10 +144,10 @@ async function main() {
 
     // Ensures the program continues to run until user exits.
     while (true) {
-        prompt = '\x1b[93mHow many prime numbers would you like?\x1b[0m';
+        prompt = `\x1b[93mHow many prime numbers would you like?\x1b[0m`;
 
         // Readline awaits user input.
-        const answer = await rl.question('\n' + prompt + '\n');
+        const answer = await rl.question(`\n` + prompt + `\n`);
 
         // Removes any white space from either side of user input to avoid typographical errors.
         const text = answer.trim();
@@ -174,7 +174,7 @@ async function main() {
                 // Displays the prime number table, specifically formatted for consoles.
                 primes_table(primes, 'console');
             } catch (error) {
-                console.log("Invalid input:", error.message);
+                console.log(`Invalid input:`, error.message);
             }
         } else {
             // Ensures the provided text is processed as lowercase for menu options.
@@ -192,7 +192,7 @@ async function main() {
                     state = true;
                     while (state) {
                         // Debug defaults to no.
-                        const confirm = await rl.question('\n\x1b[94m' + prompt + ' Y/(N)\x1b[0m\n');
+                        const confirm = await rl.question(`\n\x1b[94m` + prompt + ` Y/(N)\x1b[0m\n`);
                         const confirm_text = confirm.trim();
 
                         switch (confirm_text.toLowerCase()) {
@@ -304,7 +304,7 @@ async function main() {
                     process.stdout.write(`- Asks if you would like to exit the program.`);
                     process.stdout.write(`\n`);
                     process.stdout.write(`\x1b[96m`);
-                    process.stdout.write(`- Tip: use 'exit y' or "bye y" to force.`);
+                    process.stdout.write(`- Tip: use 'exit y' or 'bye y' to force.`);
 
                     // Ends menu formatting cleanly.
                     process.stdout.write(`\x1b[0m`);
@@ -322,7 +322,7 @@ async function main() {
                         process.stdout.write(`\x1b[0m`);
                         if (option.function === algorithm) {
                             process.stdout.write(`\x1b[32m`);
-                            process.stdout.write(' (Active)');
+                            process.stdout.write(` (Active)`);
                             process.stdout.write(`\x1b[0m`);
                             active_algo = option.id;
                             active_algo_label = option.label;
@@ -337,7 +337,7 @@ async function main() {
                     prompt = `Which prime number generation algorithm which you like to use? (` + active_algo + `)`;
                     state = 1;
                     while (state === 1) {
-                        const confirm = await rl.question('\n\x1b[93m' + prompt + '\x1b[0m\n');
+                        const confirm = await rl.question(`\n\x1b[93m` + prompt + `\x1b[0m\n`);
                         const confirm_text = confirm.trim();
 
                         if (algorithm_options[confirm_text]) {
@@ -362,7 +362,7 @@ async function main() {
                     state = 1;
                     while (state === 1) {
                         // Exit defaults to yes.
-                        const confirm = await rl.question('\n\x1b[91m' + prompt + '(Y)/N\x1b[0m\n');
+                        const confirm = await rl.question(`\n\x1b[91m` + prompt + `(Y)/N\x1b[0m\n`);
                         const confirm_text = confirm.trim();
                         switch (confirm_text.toUpperCase()) {
                             case 'N':
@@ -388,10 +388,10 @@ async function main() {
                     process.exit(0);
                     break;
                 case '':
-                    console.log('\x1b[33m%s\x1b[0m', 'Warning: Please input a value.');
+                    console.log(`\x1b[33m%s\x1b[0m`, `Warning: Please input a value.`);
                     break;
                 default:
-                    console.log('\x1b[33m%s\x1b[0m', '\nWarning: Please input an integer greater than 0.');
+                    console.log(`\x1b[33m%s\x1b[0m`, `\nWarning: Please input an integer greater than 0.`);
             }
         }
     }

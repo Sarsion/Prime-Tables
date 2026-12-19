@@ -1,9 +1,22 @@
-# Prime Tables
+# Prime Tables v0.2.0
 A simple Node.js tool written with JavaScript which outputs a user-specified* "N+1 x N+1" grid of a multiplication table of prime numbers.
 
-\*User-specification not available in this initial version.
+The project can run in either Node.js, or a Docker container with all node modules and packages handled within the container.
 
-### How to Run
+## How to Run
+
+### Option 1: Node.js
+
+1. In a console window, execute: 
+   1. `cd [path-to-project-directory]`
+   2. `npm install express`
+2. `node app.js`
+3. Visit `localhost:3000` to see web results.
+   1. The latest table generated from the terminal will be displayed on the web.
+4. To run in debug mode: 
+   1. `node app.js --debug`
+
+### Option 2: Docker Compose
 
 1. Download and install Docker
    1. [Sign up for a free Docker account](https://hub.docker.com/)
@@ -12,12 +25,12 @@ A simple Node.js tool written with JavaScript which outputs a user-specified* "N
    1. If using the compressed source code archive, unpack to your preferred directory.
 3. In a console window, execute: 
    1. `cd [path-to-project-directory]`
-   2. `docker compose up`
-      1. Re-run this after making any changes to the source code. 
-      2. Alternatively, `docker compose up --watch` can be used to detect any changes you make to the project and will rebuild the image and recreate the container automatically.
-4. After Docker environment completes setup, an initial N = 3 grid will appear in your console.
-5. Visit `localhost:9000` to see web results.
-   1. All web results will display in console window to act as history.
+   2. `docker compose run app`
+4. After Docker environment completes setup, you will be prompted for user input for providing the `N` value of prime numbers to generate, or to access the `help` menu.
+5. Visit `localhost:3000` to see web results.
+   1. The latest table generated from the terminal will be displayed on the web.
+6. To run in debug mode:
+   1. `docker compose run app node app.js --debug`
 
 ## Design goal
 - Allow user to input a value of N to generate a grid with dimensions of N+1 x N+1.
@@ -47,12 +60,37 @@ A simple Node.js tool written with JavaScript which outputs a user-specified* "N
 | 29 | 58 | 87 | 145 | 203 | 319 | 377 | 493 | 551 | 667 | 841 |
 ```
 
+## Menu
+
+In addition to providing a N value for the primes table generation, a menu system provides the user to change some configuration at runtime.
+
+### Options:
+
+- `help`, `hlp`:
+  - You are here!
+- `algorithm`, `algo`:
+  - Displays a list of prime-generating algorithms to choose from.
+  - Tip: Performance differences are more apparent with debug mode on!
+- `clear`, `cls`:
+  - Clears the terminal window.
+  - Tip: History is retained, scroll up!
+- `debug`, `dbug`:
+  - Asks if you would like to enable debug mode.
+  - Tip: use `debug on`/`debug off` or `dbug on`/`dbug off` to force.
+- `exit`, `bye`:
+  - Asks if you would like to exit the program.
+  - Tip: use `exit y` or `bye y` to force.
+
 ## Current version limits
 
-The project runs in a Docker container, all node modules and packages are handled within the container.
+- The web page will display a table using the latest generated primes table from the terminal.
+  - No way to update the N value via web.
+- No unit testing coverage.
+- No user configuration retained between sessions.
 
-- In this current version, there is:
-  - No way to change the N value.
-    - Neither by console nor web page.
-    - Thus, no validation on what values N can be.
-  - No unit testing coverage.
+## Next version goals
+
+- The web page can receive a N value to update display the primes table, separately from the terminal interface.
+- Unit testing coverage.
+- User configuration retained between sessions in terminal.
+  - User configuration retained between sessions in web.

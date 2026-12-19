@@ -10,7 +10,7 @@ module.exports = {algorithm};
 function algorithm(n) {
     // If the passed N value is not an appropriate integer, throw an error.
     if (!Number.isInteger(n) || n < 0) {
-        throw new TypeError("Non-integer value provided.");
+        throw new TypeError(`Non-integer value provided.`);
     }
 
     // Initialises process start timestamp, regardless of whether debug mode is active.
@@ -62,7 +62,7 @@ function algorithm(n) {
                 console.log(`Generated ${a.length} prime numbers in ${(end - start).toFixed(3)} ms`);
 
                 // Displays the array of all prime numbers generated.
-                console.log("Generated prime numbers:", a);
+                console.log(`Generated prime numbers:`, a);
             }
 
             // Returns the array of generated primes.
