@@ -6,7 +6,7 @@
   "name": "prime-tables",
   "version": "0.1.0",
   "description": "Simple tool that outputs a grid of a multiplication table of prime numbers.",
-  "main": "prime-tables.js",
+  "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },

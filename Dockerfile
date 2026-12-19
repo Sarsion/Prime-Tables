@@ -3,4 +3,4 @@ WORKDIR /app
 COPY package.json /app
 RUN npm install
 COPY . /app
-CMD ["node","prime-tables.js"]
+CMD ["node","app.js"]

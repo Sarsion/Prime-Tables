@@ -49,7 +49,7 @@ const algorithm_options = {
     },
 };
 
-// Track the currently active algorithm (defaults to 'small')
+// Track the currently active algorithm (defaults to 'small').
 let algorithm = algorithm_options.small.function;
 
 let primes = algorithm(3);
@@ -59,11 +59,22 @@ let primes = algorithm(3);
 //  Determine whether an API path param or a text box would be preferable. Maybe both?
 app.get("/", function (req, res) {
 
-    if (globalThis.is_debug) console.log('\x1b[100m%s\x1b[0m', '(Web page refreshed.)');
+    if (globalThis.is_debug) {
+        for (let option of Object.values(algorithm_options)) {
+            if (option.function === algorithm) {
+                console.log(`\nUsing the "` + option.label + `" algorithm.\n`);
+            }
+        }
+    }
 
-    //primes = algorithm(3);
     primes.unshift(1);
+
     let prime_table = primes_table(primes, 'web');
+    let prime_table_log = prime_table.replaceAll("</br>", "\n");
+
+    console.log(prime_table_log);
+
+    if (globalThis.is_debug) console.log('\x1b[100m%s\x1b[0m', '(Web page refreshed.)');
 
     // Sends the requested prime number grid.
     return res.send(prime_table);
@@ -146,6 +157,14 @@ async function main() {
             try {
                 // Forces text to be numeric.
                 const n = Number(text);
+
+                if (globalThis.is_debug) {
+                    for (let option of Object.values(algorithm_options)) {
+                        if (option.function === algorithm) {
+                            console.log(`\nUsing the "` + option.label + `" algorithm.\n`);
+                        }
+                    }
+                }
 
                 primes = algorithm(n);
 
@@ -294,6 +313,8 @@ async function main() {
                 case 'algorithm':
                 case 'algo':
                     // Algorithm defaults to 'small'.
+                    let active_algo_id = '';
+                    let active_algo_label = '';
                     for (let option of Object.values(algorithm_options)) {
                         // Help tooltip.
                         process.stdout.write(`\n\x1b[94m`);
@@ -303,6 +324,8 @@ async function main() {
                             process.stdout.write(`\x1b[32m`);
                             process.stdout.write(' (Active)');
                             process.stdout.write(`\x1b[0m`);
+                            active_algo = option.id;
+                            active_algo_label = option.label;
                         }
                         process.stdout.write(`\n`);
                         process.stdout.write(`(use '` + option.id + `')`);
@@ -311,18 +334,21 @@ async function main() {
                         process.stdout.write(`\n`);
                     }
 
-                    prompt = `Which prime number generation algorithm which you like to use? (Default: 'Small')`;
+                    prompt = `Which prime number generation algorithm which you like to use? (` + active_algo + `)`;
                     state = 1;
                     while (state === 1) {
-                        const confirm = await rl.question('\n\x1b[91m' + prompt + '\x1b[0m\n');
+                        const confirm = await rl.question('\n\x1b[93m' + prompt + '\x1b[0m\n');
                         const confirm_text = confirm.trim();
 
                         if (algorithm_options[confirm_text]) {
-                            process.stdout.write(`\nValid option!\n`);
+                            process.stdout.write(`\n\x1b[32m` + algorithm_options[confirm_text].label + `\x1b[0m has been activated!\n`);
                             algorithm = algorithm_options[confirm_text].function;
                             break;
+                        } else if (confirm_text === '') {
+                            process.stdout.write(`\x1b[32m` + active_algo_label + `\x1b[0m remains active!\n`);
+                            break;
                         } else {
-                            process.stdout.write(`\nInvalid option!\n`);
+                            process.stdout.write(`\n\x1b[91mInvalid option!\x1b[0m\n`);
                         }
                     }
                     break;
