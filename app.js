@@ -67,6 +67,8 @@ app.get("/", function (req, res) {
         }
     }
 
+    primes = algorithm(3);
+
     primes.unshift(1);
 
     let prime_table = primes_table(primes, 'web');
