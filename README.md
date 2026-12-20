@@ -1,4 +1,4 @@
-# Prime Tables v0.2.0
+# Prime Tables v0.2.1
 A simple Node.js tool written with JavaScript which outputs a user-specified* "N+1 x N+1" grid of a multiplication table of prime numbers.
 
 The project can run in either Node.js, or a Docker container with all node modules and packages handled within the container.
