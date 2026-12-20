@@ -1,6 +1,9 @@
 // Check if "--debug" was included in the command
 globalThis.is_debug = process.argv.includes("--debug");
 
+// Check if "--debug" was included in the command
+globalThis.time_taken = 0;
+
 if (globalThis.is_debug) {
     console.log(`\x1b[100m%s\x1b[0m`, `Debug mode is ON`);
 }
@@ -27,25 +30,29 @@ const algorithm_options = {
         function: small,
         id: "small",
         label: "Small",
-        description: "Default, most code-efficient algorithm.",
+        description: "Default, most code-efficient algorithm, inspired by Justin Fernald's \"Insanely Small Prime Number Generator in JavaScript\", which aims to write the least amount of code required to generate an array of prime numbers.",
+        link: "https://github.com/justinfernald/Insanely-Small-Prime-Number-Generator-In-JavaScript",
     },
     basic: {
         function: basic,
         id: "basic",
         label: "Basic",
-        description: "Simplified prime number generation code.",
+        description: "Simplified prime number generation code, stepping through each number to determine whether it is a prime by checking the current value has no divisors smaller than it.",
+        link: "https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript",
     },
     quick: {
         function: quick,
         id: "quick",
         label: "Quick",
-        description: "Improved prime number generation code by solely checking for divisors up to each square root.",
+        description: "Improved prime number generation code by solely checking for divisors up to each square root of the number being assessed.",
+        link: "https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript",
     },
     sieve: {
         function: sieve,
         id: "sieve",
         label: "Sieve of Eratosthenes",
-        description: "One of the most memory-intensive algorithms to find prime numbers. Useful for benchmarking.\n- Note:\n - In normal circumstances, this method uses a given N value for looking for primes less than this value.\n - However, for our purposes this uses N * N to maximise the upper limit to check for composites.\n - e.g. N = 5 gives a sieve limit of 25.",
+        description: "One of the most memory-intensive algorithms to find prime numbers. Useful for benchmarking.\n\nNote:\n - In normal circumstances, this method uses a given N value for looking for primes less than this value.\n - However, for our purposes this uses N * N to maximise the upper limit to check for composites.\n - e.g. N = 5 gives a sieve limit of 25.",
+        link: "https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript",
     },
 };
 
@@ -59,51 +66,323 @@ let primes = algorithm(3);
 //  Determine whether an API path param or a text box would be preferable. Maybe both?
 app.get("/", function (req, res) {
 
+    // Starts performance timestamp.
+    let start = performance.now();
+
+    // Reads the N parameter in the path.
+    const pn = parseInt(req.query.n);
+    // Sets N if the parameter is equal to or greater than 1.
+    // Falls back to default of 3 if no N value is provided.
+    const n = Number.isInteger(pn) && pn >= 1 ? pn : 3;
+
+    // Reads the algorithm parameter in the path, converting to lowercase if need-be.
+    // Defaults to "small" if none provided.
+    const pa = (req.query.a || "small").toLowerCase();
+    // Sets the algorithm to match the id of the algorithms, falling back to "small" using a conditional ternary operator.
+    const a = algorithm_options[pa] ? pa : "small";
+    // Sets the active algorithm to the currently selected option.
+    algorithm = algorithm_options[a].function;
+
+    // Sets the algorithm label.
+    const algo_selected_label = algorithm_options[a].label;
+    // Sets the algorithm description.
+    const algo_selected_description = algorithm_options[a].description.replaceAll('\n', '</br>');
+    // Sets the algorithm URL to provide credit for inspiration.
+    const algo_selected_link = algorithm_options[a].link;
+    // Sets the information box about the active algorithm.
+    const algorithm_info = `<div><h3>${algo_selected_label} Prime Number Algorithm</h3><h4><a href='${algo_selected_link}'>[Algorithm Source Reference]</a></h4><p>${algo_selected_description}</p></div>`;
+
+    // Builds dynamic selector to remember actively selected algorithm.
+    const algorithm_selector_options = Object.entries(algorithm_options)
+        // Builds a new array based on the algorithm options to populate and control the selector.
+        .map(([key, option]) => {
+            const algorithm_selected = key === a ? "selected" : "";
+            return `<option value="${key}" ${algorithm_selected}>${option.label}</option>`;
+        })
+        // Concatenates all of the options together.
+        .join("");
+
+    // Reads the debug parameter in the path, falling back to the default of 0 or false if none provided.
+    const d = req.query.d === "1" ? 1 : 0;
+    // Sets the global debug setting for this session.
+    // Evaluates if "d" is equal to 1, and returns true or false for the global debug setting.
+    globalThis.is_debug = d === 1;
+
+    // Begins internal stylesheet.
+    const stylesheet = `<style>
+       /* Fixed viewport container with scrollbars to allow for virtualisation of primes table. */
+       #viewport {
+          width: fit-content;      /* Ensures viewport scales to match the smaller widths of the virtual table. */
+          max-width: 100%;         /* Forces viewport to match full window size. */
+          max-height: 70vh;        /* Caps height at 70% screen so that large tables can scroll. */
+          overflow: auto;          /* Automatically keeps the table hidden outside the viewport. */
+          border: 2px solid black; /* Provides an outline for the viewport. */
+          margin-top: 1em;         /* Provides some spacing from the text above. */
+          font-family: monospace;  /* Sets monospace fonts for a mathematical aesthetic. */
+        }
+        
+        /* Provides a space to allow space for scrollbars. */
+        #spacer { position: relative; }
+        
+        /* Styling for the table which updates and displays dynamically within the viewport. */
+        #virtual-table {
+          position: absolute;        /* Ensures the viewport acts like a standard div within the viewport. */
+          border-collapse: collapse; /* Condenses the table by forcing cells to share borders. */
+        }
+        
+        /* Basic styling for the table cells. */
+        #virtual-table td {
+          border: 1px solid black;
+          text-align: center;
+        }
+      </style>`;
+
+    // Starts the form section.
+    const form_pre = `<form method="GET" action="/" style="display: flex; gap: 1rem; align-items: end;">`;
+    // Closes the form section.
+    const form_post = `</form>`;
+
+    // N text field. Corresponds to the "n" parameter.
+    const prime_input = `
+        <div>
+          <label for="n">Number of Primes (N):</label><br>
+          <input type="number" id="n" name="n" min="0" value="${n}" required>
+        </div>
+`;
+
+    // Algorithm selector. Corresponds to the "a" parameter.
+    const algorithm_selector = `
+         <div>
+           <label for="a">Algorithm:</label><br>
+           <select id="a" name="a">
+             ${algorithm_selector_options}
+           </select>
+         </div>
+`;
+
+    // Debug checkbox. Corresponds to the "d" parameter.
+    const debug_checkbox = `
+        <div>
+          <label for="d">
+            <input type="checkbox" id="d" name="d" value="1" ${d === 1 ? "checked" : ""}>
+            Debug Mode
+          </label>
+        </div>
+`;
+
+    // Button to submit the form.
+    const submit_button = `<button type="submit" style="padding: 0.5em 1em;">Rebuild</button>`;
+
+    // Displays logs in the terminal only if debug mode is active.
     if (globalThis.is_debug) {
+        process.stdout.write(`\n`);
+        console.log(`\x1b[100m%s\x1b[0m`, `(Web page refreshed: passing N = ` + n + `)`);
         for (let option of Object.values(algorithm_options)) {
             if (option.function === algorithm) {
-                console.log(`\nUsing the "` + option.label + `" algorithm.\n`);
+                process.stdout.write(`\n`);
+                console.log(`Using the "` + option.label + `" algorithm.`);
+                process.stdout.write(`\n`);
             }
         }
     }
 
-    primes = algorithm(3);
+    // Generates an array of prime numbers for a maximum of the user-provided N value.
+    primes = algorithm(n);
 
+    // Adds a dummy value to the start of the prime algorithm.
     primes.unshift(1);
 
-    let prime_table = primes_table(primes, 'web');
-    let prime_table_log = prime_table.replaceAll(`</br>`, `\n`);
+    // Outputs the prompt in debug mode since web log has displaced it.
+    if (globalThis.is_debug) {
+        console.log(`\x1b[93m%s\x1b[0m`, `How many prime numbers would you like?`);
+    }
 
-    console.log(prime_table_log);
+    // Virtualisation table container, intended to handle N=[Really-Big-Number] scenarios.
+    const prime_html = `
+      <div id="viewport">
+        <div id="spacer">
+          <table id="virtual-table"></table>
+        </div>
+      </div>
 
-    if (globalThis.is_debug) console.log(`\x1b[100m%s\x1b[0m`, `(Web page refreshed.)`);
+      <script>
+        // Converts the passed primes array back into a parsable object to allow iteration.
+        const primes = ${JSON.stringify(primes)};
+        // Passes the N value into the script.
+        const n = ${n};
+        // Calculates the total number of primes plus 1 to accurately reflect table cell count.
+        const n_total = n + 1;
+        
+        const viewport = document.getElementById("viewport");
+        const spacer = document.getElementById("spacer");
+        const table = document.getElementById("virtual-table");
+    
+        // Poll the string length of the square of the largest prime number.
+        const largest_product = primes[n] * primes[n];
+        const largest_product_length = String(largest_product).length;
+    
+        // Sets up the cell height to fixed in order to scale the vertical scrollbar.
+        const cell_height = 38;
+        // The amount of cells which should be rendered around the viewport.
+        const cell_buffer = 3;
+    
+        // Creates array to calculate the widths of the largest value per each column.
+        const col_widths = new Array(n_total);
+        // Creates array to denote the position at which each column begins at.
+        const col_offsets = new Array(n_total + 1);
+        // Initialises the first column's offset to 0.
+        col_offsets[0] = 0;
+    
+        // Populates the column arrays.
+        for (let i = 0; i < n_total; i++) {
+            // Calculate the largest number at the bottom of the column.
+            const max_col_value = primes[i] * primes[n];
+            // Polls the string length of the largest value in the column.
+            const max_col_value_length = String(max_col_value).length;
+            // Values balanced to keep the columns as square and tight as possible.
+            const col_width = Math.max(32, (max_col_value_length * 10) - 4);
+            // Adds the column width to the array.
+            col_widths[i] = col_width;
+            // Adds the current column width and previous column width to place the cell position for the scroll bar. 
+            col_offsets[i + 1] = col_offsets[i] + col_width;
+        }
+
+        // Spacer width correctly scales to the total dynamic width of all columns.
+        spacer.style.width = col_offsets[n_total] + "px";
+        // Spacer height correctly scales to the total height of all rows.
+        spacer.style.height = (n_total * cell_height) + "px";
+    
+        // Returns the column required to render next at the given horizontal scroll position.
+        function find_col_at_x(scroll_pos) {
+            for (let col = 0; col < n_total; col++) {
+            // Check if the next column starts after the current horizontal scroll position.
+            if (col_offsets[col + 1] > scroll_pos) {
+              return col;
+            }
+          }
+          return n_total - 1;
+        }
+    
+        // Calculates and renders only the required cells visible within the viewport.
+        function render_cells() {
+            // Returns the scroll position while scrolling left.
+            const scroll_left = viewport.scrollLeft;
+            // Returns the scroll position while scrolling right.
+            const scroll_right = scroll_left + viewport.clientWidth;
+            
+            // Calculates the starting horizontal position of the current column.
+            const col_start = Math.max(0, find_col_at_x(scroll_left) - cell_buffer);
+            // Calculates the end horizontal position of the current column.
+            const col_end = Math.min(n_total - 1, find_col_at_x(scroll_right) + cell_buffer);
+            
+            // Calculates the starting vertical position of the current row.
+            const row_start = Math.max(0, Math.floor(viewport.scrollTop / cell_height) - cell_buffer);
+            // Calculates the end vertical position of the current row.
+            const row_end = Math.min(n_total - 1, Math.ceil((viewport.scrollTop + viewport.clientHeight) / cell_height) + cell_buffer);
+            
+            // Transform the table using the calculated offsets of the start of each column and row.
+            table.style.transform = "translate(" + col_offsets[col_start] + "px, " + (row_start * cell_height) + "px)";
+    
+            // Start building the viewport HTML per scroll calculation.
+            let viewport_html = "";
+            // Loop on each row of cells.
+            for (let row_pos = row_start; row_pos <= row_end; row_pos++) {
+                // Start the row.
+                viewport_html += "<tr>";
+                // Loop on each column in the current row.
+                for (let col_pos = col_start; col_pos <= col_end; col_pos++) {
+                    // Initialise empty strings for strong text.
+                    let strong_pre = "";
+                    let strong_post = "";
+                    // Calculate the difference of the row from the column, regardless of which is larger.
+                    let pos_diff = Math.abs(row_pos - col_pos);
+                    // Calculate the difference in value between the smallest value (always 1) and the N value.
+                    let max_diff = Math.max(1, n);
+                    // Calculate the scaled difference of the current position to the maximum difference.
+                    // 200 is provided as the maximum value, as it corresponds to hue closest to the square.
+                    let scaled_diff = Math.round(200 * (1 - pos_diff / max_diff));
+                    // Return a string for the cell colour, using the scaled difference value for the hue.
+                    // Hue will show on a spectrum from red to blue.
+                    let bg_colour = "background: hsl(" + scaled_diff + " 80% 50%);";
+    
+                    // Set the styling for the X and Y axis labels (the primes row and column).
+                    if (row_pos === 0 || col_pos === 0) {
+                        strong_pre = "<strong>";
+                        strong_post = "</strong>";
+                        bg_colour = "background: darkslategrey; color: white;";
+                        // Set the top left corner cell to have a black background instead.
+                        if (row_pos === col_pos) {
+                            bg_colour = "background: black; color: white;";
+                        }
+                    }
+                    // Set all squared prime cells to a pink hue value, to distinguish it from the maximum blue.
+                    if (row_pos === col_pos && row_pos !== 0) {
+                        bg_colour = "background: hsl(250 80% 85%);";
+                    }
+    
+                    // Calculate each prime together for the current row by the current column.
+                    let prime_result = primes[row_pos] * primes[col_pos];
+                    
+                    // If the prime result is "1", it's the top-left corner, so just show a multiplication sign.
+                    if (prime_result === 1) prime_result = "x";
+                    
+                    // Put all of the column data together with their unique styling.
+                    viewport_html += "<td style='width:" + col_widths[col_pos] + "px; height:" + cell_height + "px; " + bg_colour + "'>" + strong_pre + prime_result + strong_post + "</td>";
+                }
+                // Close the row.
+                viewport_html += "</tr>";
+            }
+            // Update the table within the viewport with the latest updates.
+            table.innerHTML = viewport_html;
+        }
+    
+        // Updates the viewport content on scroll.
+        viewport.addEventListener("scroll", () => requestAnimationFrame(render_cells));
+        // Updates the viewport content on window resize.
+        window.addEventListener("resize", render_cells);
+        // Calls the cell renderer to initialise.
+        render_cells();
+      </script>
+    `;
+
+    // Ends performance timestamp.
+    let end = performance.now();
+    let table_time_taken = (end - start).toFixed(3);
+
+    // Formats the generation time in milliseconds.
+    let performance_time = `<div>Generated ${primes.length - 1} prime numbers in ${globalThis.time_taken} ms</div>`;
+
+    // Displays the array of all prime numbers generated.
+    if (globalThis.is_debug) {
+        performance_time += `<div>Table build time: ${table_time_taken} ms</div>`;
+        performance_time += `<div style="width:100%;word-wrap: break-word;">Generated prime numbers: ${primes}</div>`;
+    }
 
     // Sends the requested prime number grid.
-    return res.send(prime_table);
+    return res.send(stylesheet + form_pre + prime_input + algorithm_selector + debug_checkbox + submit_button + form_post + algorithm_info + performance_time + prime_html);
 });
 
 app.listen(3000, function () {
+    // Only displays the listener at launch if debug is set to active.
     if (globalThis.is_debug) console.log(`\x1b[100m%s\x1b[0m`, `Server listening on port 3000 (host port 9000)`);
 });
 
 /**
- * The full function to calculate and return a grid of multiplied prime numbers.
+ * The terminal function used calculate and return a grid of multiplied prime numbers.
  *
- * @returns {string}
+ * @returns {void}
  */
-function primes_table(primes_table, ui) {
+function primes_table(primes_table) {
 
-    // Initialises the HTML output for the web browser.
-    let prime_table = "";
-    if (ui === 'console') process.stdout.write(`\n`);
+    // Forces a new line to ensure correct spacing.
+    process.stdout.write(`\n`);
 
     // Loops through the Y-axis of the multiplication table.
     // TODO #5: Determine if there is a refined system for this, as prime_y and prime_x may not be optimal.
     for (let prime_y of primes_table) {
         // Outputs a pipe at the start of the row.
         // TODO #6: Determine if there is a better system for creating a terminal table; something akin to markdown.
-        if (ui === 'console') process.stdout.write(`| `);
-        if (ui === 'web') prime_table += `| `;
+        process.stdout.write(`| `);
 
         // Loops through the X-axis of the multiplication table in order to create the multiplication resultant values.
         for (let prime_x of primes_table) {
@@ -114,20 +393,17 @@ function primes_table(primes_table, ui) {
             // Forces the dummy value to be blank, with a space for simple padding.
             // TODO #8: See TODO #3.
             if (prime_result === 1) {
-                prime_result = ' ';
+                prime_result = 'x';
             }
             // Outputs resultant value with padding so all values are on the same line.
             // TODO #9: Is there a better system for outputting to terminal with Node.js?
             // TODO #10: Is there a way to determine required padding for all values in a column?
             //  Perhaps use Math.max with array.map() in conjunction?
-            if (ui === 'console') process.stdout.write(`${prime_result} | `);
-            if (ui === 'web') prime_table += `${prime_result} | `;
+            process.stdout.write(`${prime_result} | `);
         }
         // Once the X-axis loop completes, create a new line.
-        if (ui === 'console') process.stdout.write(`\n`);
-        if (ui === 'web') prime_table += "</br>";
+        process.stdout.write(`\n`);
     }
-    return prime_table;
 }
 
 async function main() {
@@ -174,7 +450,7 @@ async function main() {
                 primes.unshift(1);
 
                 // Displays the prime number table, specifically formatted for consoles.
-                primes_table(primes, 'console');
+                primes_table(primes);
             } catch (error) {
                 console.log(`Invalid input:`, error.message);
             }

@@ -15,13 +15,8 @@ function algorithm(n) {
     }
 
     // Initialises process start timestamp, regardless of whether debug mode is active.
-    let start = 0;
-
-    // Checks the state of debug mode.
-    if (globalThis.is_debug) {
-        // Pulls the current timestamp to benchmark this algorithm's efficiency.
-        start = performance.now();
-    }
+    // Pulls the current timestamp to benchmark this algorithm's efficiency.
+    let start = performance.now();
 
     // If N is 1, N * N would be 1.
     // We need N * N to be 1 * 2 in this circumstance.
@@ -59,14 +54,15 @@ function algorithm(n) {
         // If so, ends the "i" loop and returns the array of prime numbers.
         if (a.length === n) {
 
+            // Ends performance timestamp.
+            let end = performance.now();
+
+            globalThis.time_taken = (end - start).toFixed(3);
+
             // Dumps performance data if debug mode is active, as globally specified in app.js.
             if (globalThis.is_debug) {
-
-                // Ends performance timestamp.
-                let end = performance.now();
-
                 // Formats the generation time in milliseconds.
-                console.log(`Generated ${a.length} prime numbers in ${(end - start).toFixed(3)} ms`);
+                console.log(`Generated ${a.length} prime numbers in ${globalThis.time_taken} ms`);
 
                 // Displays the array of all prime numbers generated.
                 console.log(`Generated prime numbers:`, a);
