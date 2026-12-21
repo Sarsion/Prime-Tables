@@ -4,6 +4,7 @@ globalThis.is_debug = process.argv.includes("--debug");
 // Check if "--debug" was included in the command
 globalThis.time_taken = 0;
 
+// Alerts that debug mode is activated at launch.
 if (globalThis.is_debug) {
     console.log(`\x1b[100m%s\x1b[0m`, `Debug mode is ON`);
 }
@@ -18,6 +19,7 @@ const readline = require("node:readline/promises");
 // Facilitates standard stream input and output to terminal.
 const {stdin: input, stdout: output} = require("node:process");
 
+// Includes the available prime number generation algorithms.
 const {algorithm: small} = require("./algorithms/prime_small.js");
 const {algorithm: basic} = require("./algorithms/prime_basic.js");
 const {algorithm: quick} = require("./algorithms/prime_quick.js");
@@ -61,9 +63,7 @@ let algorithm = algorithm_options.small.function;
 
 let primes = algorithm(3);
 
-// Returns a prime number multiplication grid when loading localhost:9000.
-// TODO #1: Enable the ability to pass and update the num value based on user input.
-//  Determine whether an API path param or a text box would be preferable. Maybe both?
+// Returns a prime number multiplication grid when loading localhost:3000.
 app.get("/", function (req, res) {
 
     // Starts performance timestamp.
@@ -478,7 +478,7 @@ async function main() {
                             case '':
                                 // Ensures a line between user answer and program response.
                                 if (confirm_text !== '') process.stdout.write(`\n`);
-
+                                // Begins response text, shared between result states.
                                 process.stdout.write(`\x1b[92mDebug mode `);
                                 if (globalThis.is_debug) {
                                     // Indicates debug is now inactive.
@@ -492,6 +492,7 @@ async function main() {
                                 state = false;
                                 continue;
                             case 'y':
+                                // Begins response text, shared between result states.
                                 process.stdout.write(`\n\x1b[92mDebug mode activ`);
                                 if (!globalThis.is_debug) {
                                     // Indicates the debug mode has just now been activated.
@@ -503,6 +504,7 @@ async function main() {
                                 state = false;
                                 break;
                             default:
+                                // In all other invalid responses, return a generic warning to the user.
                                 process.stdout.write(`\x1b[33mWarning: Invalid answer!`);
                         }
                         // Clears the font colour.
@@ -511,28 +513,38 @@ async function main() {
                     break;
                 case 'debug on':
                 case 'dbug on':
+                    // Begins response text, shared between result states.
                     process.stdout.write(`\n\x1b[92mDebug mode activ`);
+                    // Only executes if debug mode is inactive.
+                    // Else, reminds user it is already active.
                     if (!globalThis.is_debug) {
                         // Indicates the debug mode has just now been activated.
                         process.stdout.write(`ated!`);
+                        // Toggles the debug mode from off to on.
                         globalThis.is_debug = !globalThis.is_debug;
                     } else {
+                        // Indicates debug is already active.
                         process.stdout.write(`e.`);
                     }
+                    // Reset the text font colour to white.
                     process.stdout.write(`\x1b[0m\n`);
                     break;
                 case 'debug off':
                 case 'dbug off':
+                    // Begins response text, shared between result states.
                     process.stdout.write(`\n\x1b[92mDebug mode `);
+                    // Only executes if debug mode is active.
+                    // Else, reminds user it is already inactive.
                     if (globalThis.is_debug) {
                         // Indicates debug is now inactive.
                         process.stdout.write(`deactivated!`);
+                        // Toggles the debug mode from on to off.
                         globalThis.is_debug = !globalThis.is_debug;
-                        ;
                     } else {
                         // Indicates debug is already inactive.
                         process.stdout.write(`inactive.`);
                     }
+                    // Reset the text font colour to white.
                     process.stdout.write(`\x1b[0m\n`);
                     break;
                 case 'help':
@@ -602,7 +614,7 @@ async function main() {
                             process.stdout.write(`\x1b[32m`);
                             process.stdout.write(` (Active)`);
                             process.stdout.write(`\x1b[0m`);
-                            active_algo = option.id;
+                            active_algo_id = option.id;
                             active_algo_label = option.label;
                         }
                         process.stdout.write(`\n`);
@@ -612,7 +624,7 @@ async function main() {
                         process.stdout.write(`\n`);
                     }
 
-                    prompt = `Which prime number generation algorithm which you like to use? (` + active_algo + `)`;
+                    prompt = `Which prime number generation algorithm which you like to use? (` + active_algo_id + `)`;
                     state = 1;
                     while (state === 1) {
                         const confirm = await rl.question(`\n\x1b[93m` + prompt + `\x1b[0m\n`);
@@ -636,11 +648,11 @@ async function main() {
                     continue;
                 case 'exit':
                 case 'bye':
-                    prompt = 'Are you sure you would like to exit?';
+                    prompt = 'Are you sure you would like to exit? ';
                     state = 1;
                     while (state === 1) {
                         // Exit defaults to yes.
-                        const confirm = await rl.question(`\n\x1b[91m` + prompt + `(Y)/N\x1b[0m\n`);
+                        const confirm = await rl.question(`\n\x1b[91m` + prompt + ` (Y)/N\x1b[0m\n`);
                         const confirm_text = confirm.trim();
                         switch (confirm_text.toUpperCase()) {
                             case 'N':
@@ -655,18 +667,18 @@ async function main() {
                                 process.exit(0);
                                 break;
                             default:
-                                process.stdout.write(`\x1b[33mWarning: Invalid answer!\x1b[0m\n`);
+                                process.stdout.write(`\n\x1b[33mWarning: Invalid answer!\x1b[0m\n`);
                         }
                     }
                     break;
                 case 'exit y':
                 case 'bye y':
-                    process.stdout.write(`Goodbye!\n`);
+                    process.stdout.write(`\nGoodbye!\n`);
                     rl.close();
                     process.exit(0);
                     break;
                 case '':
-                    console.log(`\x1b[33m%s\x1b[0m`, `Warning: Please input a value.`);
+                    console.log(`\x1b[33m%s\x1b[0m`, `\nWarning: Please input a value.`);
                     break;
                 default:
                     console.log(`\x1b[33m%s\x1b[0m`, `\nWarning: Please input an integer greater than 0.`);
