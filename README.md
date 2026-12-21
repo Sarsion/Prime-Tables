@@ -1,4 +1,4 @@
-# Prime Tables v1.0.0
+# Prime Tables v1.0.1
 A Node.js tool written with JavaScript which outputs a user-specified "N+1 x N+1" grid of a multiplication table of prime numbers. The maximum N value this system can safely provide has been hard-coded to `425,000`.
 
 The project can run in either Node.js, or a Docker container with all node modules and packages handled within the container.
@@ -152,10 +152,26 @@ Default, most code-efficient algorithm, inspired by [Justin Fernald's "Insanely 
 
 ## Next version goals
 
-Although this stage has been deemed a `v1.0.0`, there are many improvements that would be useful to build towards. 
+Although this stage has been deemed a `v1.0.1`, there are many improvements that would be useful to build towards. 
 
 - User configuration retained between sessions.
 - Par the terminal formatting code with the web formatting code so they pull from the same functions.
   - In particular: taking the lessons learned from the web interface in order to remove the TODOs throughout this older function.
 - Refactor the duplicated code seen throughout the system to provide a tidier codebase.
 - A pagination system for the terminal output, as there is no upper limit or control to how many lines the terminal outputs of the table.
+
+## Reflections
+
+I am very pleased with the solution I've developed throughout this week. After my initial MVP to ensure that I could output a N*N grid to the terminal, I took some downtime between actively working on the project to consider how I would approach a web interface. Terminals can easily handle a large weighty output, but web pages need to render that and retain it in memory. I wanted to find a performance compromise that could scale.
+
+I recalled my video game development background with Flash in the late 00's, and how the idea of a virtual camera could be used to load and unload data as required by the player's viewport. I researched what approach could be made for dynamically building a "camera" in JavaScript, and settled on the approach implemented in this project.
+
+I admit I did get a bit excited about iterating on the user experience and the aesthetics of the table, so, since I had time, I went to work improving the formatting and style of the table's appearance.
+
+I'm very pleased with the dynamic column width system, as well as the colour heatmap for distance from the prime squares. I find it really satisfying to generate different grid sizes. Even zooming the browser window out retains the correct proportions of the window size.
+
+My experience over the last few years with JavaScript primarily focused on Docker containers, which is why Docker Compose was my initial approach (and thus retained as an option). I haven't used Node.js in particular since around 2020, so it took some time to recalibrate myself. As the project progressed, I became more comfortable and familiar with running Node as intended, and found a joy in the quick execution of the commands without the need for Docker.
+
+Unit Testing has also admittedly been a road-less-travelled for me. Investigating how to implement this with Node.js was very exciting. I had often seen, created, and executed tests in Drupal modules previously, but the speed and ease with they can be built and executed in Node.js is very satisfying. Particularly how they alert to the percentage of functions and branches that are accessible in the code.
+
+I may not return to this particular project in the near-future, but I certainly felt excited by the challenge it presented. Excited enough that I wanted to make the project feel as satisfying to use as it felt satisfying to make.
