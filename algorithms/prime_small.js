@@ -12,6 +12,15 @@ function algorithm(n) {
         throw new TypeError(`Non-integer value provided.`);
     }
 
+    // For performance reasons, the maximum value of N has been hard-coded to a reasonably high value.
+    // N cannot exceed this value, but a result is still nice to return, so clamp to this upper bound.
+    if (n > globalThis.max_limit) {
+        const limit_warning = `\x1b[33mWarning:Provided N (${n}) is greater than the performance maximum value ${globalThis.max_limit}.\x1b[0m\n`;
+        // Sets N to globally defined hard-coded maximum value.
+        n = globalThis.max_limit;
+        console.log(limit_warning)
+    }
+
     // Initialises process start timestamp, regardless of whether debug mode is active.
     // Pulls the current timestamp to benchmark this algorithm's efficiency.
     let start = performance.now();
