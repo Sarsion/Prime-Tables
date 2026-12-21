@@ -4,6 +4,9 @@ globalThis.is_debug = process.argv.includes("--debug");
 // Check if "--debug" was included in the command
 globalThis.time_taken = 0;
 
+// Sets a global maximum limit for N, for performance reasons in web.
+globalThis.max_limit = 425000;
+
 // Alerts that debug mode is activated at launch.
 if (globalThis.is_debug) {
     console.log(`\x1b[100m%s\x1b[0m`, `Debug mode is ON`);
@@ -33,28 +36,28 @@ const algorithm_options = {
         id: "small",
         label: "Small",
         description: "Default, most code-efficient algorithm, inspired by Justin Fernald's \"Insanely Small Prime Number Generator in JavaScript\", which aims to write the least amount of code required to generate an array of prime numbers.",
-        link: "https://github.com/justinfernald/Insanely-Small-Prime-Number-Generator-In-JavaScript",
+        links: ["https://github.com/justinfernald/Insanely-Small-Prime-Number-Generator-In-JavaScript"],
     },
     basic: {
         function: basic,
         id: "basic",
         label: "Basic",
         description: "Simplified prime number generation code, stepping through each number to determine whether it is a prime by checking the current value has no divisors smaller than it.",
-        link: "https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript",
+        links: ["https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript"],
     },
     quick: {
         function: quick,
         id: "quick",
         label: "Quick",
         description: "Improved prime number generation code by solely checking for divisors up to each square root of the number being assessed.",
-        link: "https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript",
+        links: ["https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript"],
     },
     sieve: {
         function: sieve,
         id: "sieve",
         label: "Sieve of Eratosthenes",
-        description: "One of the most memory-intensive algorithms to find prime numbers. Useful for benchmarking.\n\nNote:\n - In normal circumstances, this method uses a given N value for looking for primes less than this value.\n - However, for our purposes this uses N * N to maximise the upper limit to check for composites.\n - e.g. N = 5 gives a sieve limit of 25.",
-        link: "https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript",
+        description: "One of the most ancient algorithms to find prime numbers. Useful for benchmarking.\n\nNote:\n - In normal circumstances, this method would use the N value to look for primes less than this value.\n - However, for our purposes this N is used as part of the Prime Number Theorem upper bound calculation, in order to calculate a reasonable sieve limit number above the desired Nth prime.\n - e.g. N = 1000 gives a sieve limit of 8841, with the 1000th prime being 7919.",
+        links: ["https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript","https://stackoverflow.com/questions/58331674/how-to-set-upper-bound-in-array-size-in-nth-prime-using-eratoshenes-sieve"],
     },
 };
 
@@ -73,7 +76,11 @@ app.get("/", function (req, res) {
     const pn = parseInt(req.query.n);
     // Sets N if the parameter is equal to or greater than 1.
     // Falls back to default of 3 if no N value is provided.
-    const n = Number.isInteger(pn) && pn >= 1 ? pn : 3;
+    let n = Number.isInteger(pn) && pn >= 1 ? pn : 3;
+
+    if (n > globalThis.max_limit) {
+        n = globalThis.max_limit;
+    }
 
     // Reads the algorithm parameter in the path, converting to lowercase if need-be.
     // Defaults to "small" if none provided.
@@ -88,9 +95,15 @@ app.get("/", function (req, res) {
     // Sets the algorithm description.
     const algo_selected_description = algorithm_options[a].description.replaceAll('\n', '</br>');
     // Sets the algorithm URL to provide credit for inspiration.
-    const algo_selected_link = algorithm_options[a].link;
+    const algo_selected_links = algorithm_options[a].links;
     // Sets the information box about the active algorithm.
-    const algorithm_info = `<div><h3>${algo_selected_label} Prime Number Algorithm</h3><h4><a href='${algo_selected_link}'>[Algorithm Source Reference]</a></h4><p>${algo_selected_description}</p></div>`;
+    let algorithm_info = `<div><h3>${algo_selected_label} Prime Number Algorithm</h3>`;
+    // Runs through all provided links for the given algorithm.
+    for (let i = 0; i < algo_selected_links.length; i++) {
+        algorithm_info += `<h4><a href='${algo_selected_links[i]}'>Algorithm Source Reference #${i+1}</a></h4>`;
+    }
+    // Closes the information box about the active algorithm with its description.
+    algorithm_info += `<p>${algo_selected_description}</p></div>`;
 
     // Builds dynamic selector to remember actively selected algorithm.
     const algorithm_selector_options = Object.entries(algorithm_options)
@@ -145,7 +158,7 @@ app.get("/", function (req, res) {
     // N text field. Corresponds to the "n" parameter.
     const prime_input = `
         <div>
-          <label for="n">Number of Primes (N):</label><br>
+          <label for="n">N Primes (Max: ${globalThis.max_limit}):</label></br>
           <input type="number" id="n" name="n" min="0" value="${n}" required>
         </div>
 `;
@@ -153,7 +166,7 @@ app.get("/", function (req, res) {
     // Algorithm selector. Corresponds to the "a" parameter.
     const algorithm_selector = `
          <div>
-           <label for="a">Algorithm:</label><br>
+           <label for="a">Algorithm</label></br>
            <select id="a" name="a">
              ${algorithm_selector_options}
            </select>
@@ -549,6 +562,19 @@ async function main() {
                     break;
                 case 'help':
                 case 'hlp':
+                    // Limitation tooltip.
+                    process.stdout.write(`\n\x1b[94m`);
+                    process.stdout.write(`On N limitation:`);
+                    process.stdout.write(`\x1b[0m`);
+                    process.stdout.write(`\n`);
+                    process.stdout.write(`- The maximum value N can be is ` + globalThis.max_limit);
+
+                    // List of commands begins.
+                    process.stdout.write(`\n\n\x1b[93m`);
+                    process.stdout.write(`List of useful commands:`);
+                    process.stdout.write(`\x1b[0m`);
+                    process.stdout.write(`\n`);
+
                     // Help tooltip.
                     process.stdout.write(`\n\x1b[94m`);
                     process.stdout.write(`help, hlp:`);

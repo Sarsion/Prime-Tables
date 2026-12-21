@@ -14,14 +14,25 @@ function algorithm(n) {
         throw new TypeError(`Non-integer value provided.`);
     }
 
+    // For performance reasons, the maximum value of N has been hard-coded to a reasonably high value.
+    // N cannot exceed this value, but a result is still nice to return, so clamp to this upper bound.
+    if (n > globalThis.max_limit) {
+        const limit_warning = `\x1b[33mWarning:Provided N (${n}) is greater than the performance maximum value ${globalThis.max_limit}.\x1b[0m\n`;
+        // Sets N to globally defined hard-coded maximum value.
+        n = globalThis.max_limit;
+        console.log(limit_warning)
+    }
+
     // Initialises process start timestamp, regardless of whether debug mode is active.
     // Pulls the current timestamp to benchmark this algorithm's efficiency.
     let start = performance.now();
 
-    // If N is 1, N * N would be 1.
-    // We need N * N to be 1 * 2 in this circumstance.
-    // This will impact performance, but will ensure all possible numbers are caught.
-    let limit = n * (n + 1);
+    // Uses the Prime Number Theorem upper bound to create a limit to sieve primes from.
+    // This initially used an N*N approach, but this naturally caused memory exhaustion at larger N values.
+    // The math calculation here will return a limit which closely above the Nth prime.
+    // This will vastly improve the speed of the sieve process.
+    // Adds 2 to each N value in order to capture N values lower than 5.
+    let limit = Math.ceil((n + 2) * Math.log((n + 2) * Math.log(n + 2)));
 
     // Generate a sieve array filled with true values.
     const sieve = new Array(limit + 1).fill(true);
