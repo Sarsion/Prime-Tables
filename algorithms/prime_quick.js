@@ -58,7 +58,6 @@ function algorithm(n) {
 }
 
 function is_prime(i) {
-    if (i <= 1) return false;
     if (i <= 3) return true;
     if (i % 2 === 0 || i % 3 === 0) return false;
 

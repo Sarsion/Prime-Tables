@@ -57,7 +57,7 @@ const algorithm_options = {
         id: "sieve",
         label: "Sieve of Eratosthenes",
         description: "One of the most ancient algorithms to find prime numbers. Useful for benchmarking.\n\nNote:\n - In normal circumstances, this method would use the N value to look for primes less than this value.\n - However, for our purposes this N is used as part of the Prime Number Theorem upper bound calculation, in order to calculate a reasonable sieve limit number above the desired Nth prime.\n - e.g. N = 1000 gives a sieve limit of 8841, with the 1000th prime being 7919.",
-        links: ["https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript","https://stackoverflow.com/questions/58331674/how-to-set-upper-bound-in-array-size-in-nth-prime-using-eratoshenes-sieve"],
+        links: ["https://www.tutorialspoint.com/article/how-to-generate-prime-numbers-in-javascript", "https://stackoverflow.com/questions/58331674/how-to-set-upper-bound-in-array-size-in-nth-prime-using-eratoshenes-sieve"],
     },
 };
 
@@ -100,7 +100,7 @@ app.get("/", function (req, res) {
     let algorithm_info = `<div><h3>${algo_selected_label} Prime Number Algorithm</h3>`;
     // Runs through all provided links for the given algorithm.
     for (let i = 0; i < algo_selected_links.length; i++) {
-        algorithm_info += `<h4><a href='${algo_selected_links[i]}'>Algorithm Source Reference #${i+1}</a></h4>`;
+        algorithm_info += `<h4><a href='${algo_selected_links[i]}'>Algorithm Source Reference #${i + 1}</a></h4>`;
     }
     // Closes the information box about the active algorithm with its description.
     algorithm_info += `<p>${algo_selected_description}</p></div>`;
