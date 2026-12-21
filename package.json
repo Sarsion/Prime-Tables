@@ -8,7 +8,13 @@
   "description": "Simple tool that outputs a grid of a multiplication table of prime numbers.",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "debug": "node app.js --debug",
+    "test": "node --experimental-test-coverage tests/algorithms.test.js",
+    "docker:up": "docker compose up --build",
+    "docker:run": "docker compose run --rm app",
+    "docker:debug": "docker compose run --rm app npm run debug",
+    "docker:test": "docker compose run --rm app npm test"
   },
   "keywords": [],
   "type": "commonjs"
